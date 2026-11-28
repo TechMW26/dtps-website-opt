@@ -3,9 +3,24 @@ import Image from 'next/image';
 import Link from 'next/link';
 import Navbar from './Navbar';
 
-// Optimized hero image URL with proper transformations
-const HERO_IMAGE_MOBILE = "https://n1ryg7cslgpozeiu.public.blob.vercel-storage.com/DTPS-Ecommerce/static/home/hero/dtps-hero-poonam-sagar-v2.png";
-const HERO_IMAGE_DESKTOP = "https://n1ryg7cslgpozeiu.public.blob.vercel-storage.com/DTPS-Ecommerce/static/home/hero/dtps-hero-poonam-sagar-v2.png";
+import mobilePortrait from './hero-portrait-640.webp';
+import desktopPortrait from './hero-portrait-960.webp';
+
+function HeroPortrait({ className }: { className: string }) {
+  return (
+    <picture className="block">
+      <source media="(max-width: 767px)" srcSet={mobilePortrait.src} />
+      <Image
+        src={desktopPortrait}
+        alt="Dietitian Poonam Sagar"
+        className={className}
+        loading="eager"
+        fetchPriority="high"
+        unoptimized
+      />
+    </picture>
+  );
+}
 
 export default function Hero() {
   return (
@@ -27,18 +42,7 @@ export default function Hero() {
           <div className="relative flex justify-center pt-4 hero-image-mobile">
             <div className="relative">
               {/* Main Hero Image with Text */}
-              <Image
-                src={HERO_IMAGE_MOBILE}
-                alt="Dietitian Poonam Sagar"
-                width={340}
-                height={380}
-                className="h-[320px] w-auto"
-                priority
-                fetchPriority="high"
-                sizes="340px"
-                quality={75}
-                placeholder="empty"
-              />
+              <HeroPortrait className="h-[320px] w-auto" />
 
               {/* 25+ Years Badge */}
               <div className="absolute right-[5px] top-[50%] bg-[#ff9100] py-1.5 px-2.5 rounded-[8px] flex items-center gap-1 z-[4] shadow-[0_10px_30px_rgba(245,124,0,0.3)]">
@@ -193,18 +197,7 @@ export default function Hero() {
 
             <div className="relative">
               {/* Main Hero Image with Text */}
-              <Image
-                src={HERO_IMAGE_DESKTOP}
-                alt="Dietitian Poonam Sagar"
-                width={500}
-                height={600}
-                className="h-[480px] w-auto max-h-full"
-                priority
-                fetchPriority="high"
-                sizes="(max-width: 1023px) 0px, (max-width: 1279px) 420px, (max-width: 1535px) 540px, 600px"
-                quality={80}
-                placeholder="empty"
-              />
+              <HeroPortrait className="h-[480px] w-auto max-h-full" />
 
               {/* 25 Years Badge */}
               <div className="hero-badge-bottom absolute right-[10px] lg:right-[20px] xl:right-[30px] top-[50%]

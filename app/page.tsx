@@ -137,8 +137,8 @@ export default function HomePage() {
 
   return (
     <div className="bg-white">
-      <DynamicPopup page="home" />
       <HomeHeroSwitcher />
+      <DynamicPopup page="home" />
       <div className="section-wrapper">
         <AboutUsSection />
       </div>
