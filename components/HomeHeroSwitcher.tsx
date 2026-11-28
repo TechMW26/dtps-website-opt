@@ -17,7 +17,6 @@ interface HomeBanner {
 
 export default function HomeHeroSwitcher() {
   const [banner, setBanner] = useState<HomeBanner | null>(null);
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -43,10 +42,6 @@ export default function HomeHeroSwitcher() {
         if (!cancelled) {
           setBanner(null);
         }
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
       }
     };
 
@@ -56,17 +51,6 @@ export default function HomeHeroSwitcher() {
       cancelled = true;
     };
   }, []);
-
-  if (loading) {
-    return (
-      <section className="site-shell bg-white pt-4 md:pt-[60px]" aria-label="Loading homepage hero">
-        <div className="relative overflow-hidden rounded-3xl bg-[#014E4E]">
-          <Navbar />
-          <div className="h-[430px] animate-pulse bg-white/5 md:h-[500px]" />
-        </div>
-      </section>
-    );
-  }
 
   if (!banner?.desktopImage) {
     return <Hero />;
