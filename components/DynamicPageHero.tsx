@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 
 interface PageHero {
   _id: string;
@@ -36,6 +36,7 @@ function getOptimizedImageUrl(url: string, _width: number = 400, _quality: numbe
 export default function DynamicPageHero({ page, fallback }: DynamicPageHeroProps) {
   const [hero, setHero] = useState<PageHero | null>(null);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     const fetchHero = async () => {
@@ -74,6 +75,19 @@ export default function DynamicPageHero({ page, fallback }: DynamicPageHeroProps
     return getOptimizedImageUrl(mobileImage, 768, 75);
   }, [currentHero?.mobileImage, desktopImage]);
 
+  // In-app browsers (Instagram/Facebook) often finish loading the image before React
+  // attaches onLoad, so onLoad never fires and the banner stays invisible.
+  // Check img.complete after mount and never keep the banner hidden for long.
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      setImageLoaded(true);
+      return;
+    }
+    const t = window.setTimeout(() => setImageLoaded(true), 2500);
+    return () => window.clearTimeout(t);
+  }, [optimizedDesktopImage, optimizedMobileImage]);
+
   if (!currentHero || !optimizedDesktopImage) {
     return null;
   }
@@ -93,7 +107,13 @@ export default function DynamicPageHero({ page, fallback }: DynamicPageHeroProps
           loading="eager"
           fetchPriority="high"
           decoding="async"
+          ref={imgRef}
           onLoad={() => setImageLoaded(true)}
+          onError={() => {
+            // Banner from the admin failed to load: fall back to the built-in one.
+            if (hero) setHero(null);
+            else setImageLoaded(true);
+          }}
         />
       </picture>
     </section>
