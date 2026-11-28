@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 
 interface PageHero {
   _id: string;
@@ -30,12 +30,8 @@ interface DynamicPageHeroProps {
   };
 }
 
-// Responsive optimization is handled by Next.js for Vercel Blob images.
-function getOptimizedImageUrl(url: string, _width: number = 400, _quality: number = 80): string { return url; }
-
 export default function DynamicPageHero({ page, fallback }: DynamicPageHeroProps) {
   const [hero, setHero] = useState<PageHero | null>(null);
-  const [imageLoaded, setImageLoaded] = useState(false);
 
   useEffect(() => {
     const fetchHero = async () => {
@@ -58,42 +54,24 @@ export default function DynamicPageHero({ page, fallback }: DynamicPageHeroProps
     fetchHero();
   }, [page]);
 
-  const currentHero = hero || fallback;
-
-  // Pre-compute optimized image URLs
+  const currentHero = hero?.desktopImage || hero?.image ? hero : fallback;
   const desktopImage = currentHero?.desktopImage || currentHero?.image || '';
-
-  const optimizedDesktopImage = useMemo(() => {
-    if (!desktopImage) return '';
-    return getOptimizedImageUrl(desktopImage, 1920, 80);
-  }, [desktopImage]);
-
-  const optimizedMobileImage = useMemo(() => {
-    const mobileImage = currentHero?.mobileImage || desktopImage;
-    if (!mobileImage) return '';
-    return getOptimizedImageUrl(mobileImage, 768, 75);
-  }, [currentHero?.mobileImage, desktopImage]);
-
-  if (!currentHero || !optimizedDesktopImage) {
+  if (!currentHero || !desktopImage) {
     return null;
   }
 
   return (
     <section className="dynamic-page-hero relative overflow-hidden" aria-label={currentHero.title}>
-      {!imageLoaded && (
-        <div className="absolute inset-0 z-10 animate-pulse bg-gradient-to-r from-gray-200 via-gray-100 to-gray-200" />
-      )}
-
       <picture>
-        <source media="(max-width: 767px)" srcSet={optimizedMobileImage} />
+        <source media="(max-width: 767px)" srcSet={currentHero.mobileImage || desktopImage} />
         <img
-          src={optimizedDesktopImage}
+          src={desktopImage}
           alt={currentHero.title}
-          className={`block h-auto w-full transition-opacity duration-300 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+          className="block h-auto w-full"
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          onLoad={() => setImageLoaded(true)}
+          onError={() => setHero(null)}
         />
       </picture>
     </section>
