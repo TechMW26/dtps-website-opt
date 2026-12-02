@@ -20,14 +20,22 @@ n.queue=[]}(window)`;
  * PageView itself: that is left to `PixelTracker` once consent is resolved.
  */
 export const META_PIXEL_BOOTSTRAP = `
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('set', 'autoConfig', false, '${META_PIXEL_ID}');
-fbq('init', '${META_PIXEL_ID}');
+!function(w,d){
+  if(!w.fbq){${META_PIXEL_QUEUE_STUB}}
+  var q=w.fbq,pending=[];
+  if(w.__dtpsMetaPixelId!=='${META_PIXEL_ID}'){
+    if(!q.callMethod&&Array.isArray(q.queue))pending=q.queue.splice(0).filter(function(a){return a[0]!=='consent';});
+    q('set','autoConfig',false,'${META_PIXEL_ID}');
+    q('init','${META_PIXEL_ID}');
+    w.__dtpsMetaPixelId='${META_PIXEL_ID}';
+  }
+  q('consent','grant');
+  if(pending.length)q.queue.push.apply(q.queue,pending);
+  var src='https://connect.facebook.net/en_US/fbevents.js';
+  if(q.callMethod||(d.querySelector&&d.querySelector('script[src="'+src+'"]')))return;
+  var t=d.createElement('script');t.id='meta-pixel-library';t.async=true;t.src=src;
+  t.onerror=function(){t.remove();};
+  var s=d.getElementsByTagName('script')[0];
+  if(s&&s.parentNode)s.parentNode.insertBefore(t,s);else d.head.appendChild(t);
+}(window,document);
 `;

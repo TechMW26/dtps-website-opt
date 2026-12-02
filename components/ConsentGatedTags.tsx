@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { META_PIXEL_BOOTSTRAP, META_PIXEL_QUEUE_STUB } from '@/lib/meta-config';
-import { isTrackingAllowed, readConsent, watchConsentOutsideChanges, type ConsentState } from '@/lib/tracking-consent';
+import { isTrackingAllowed, onConsentChange, readConsent, watchConsentOutsideChanges, type ConsentState } from '@/lib/tracking-consent';
 import { CONSENT_CHANGED_EVENT } from '@/lib/consent-events';
 
 const GA4_MEASUREMENT_ID = 'G-R647JLBMXD';
@@ -38,7 +38,9 @@ if (typeof window !== 'undefined') {
   window.__GA4_MEASUREMENT_ID__ = window.__GA4_MEASUREMENT_ID__ || GA4_MEASUREMENT_ID;
   if (typeof window.gtag !== 'function') {
     window.gtag = function gtag() {
-      (window.dataLayer as any[]).push(arguments);
+      // Keep Google's Arguments-object queue contract, also read by Zappush.
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer!.push(arguments);
     };
   }
 }
@@ -83,7 +85,10 @@ export default function ConsentGatedTags() {
             `window.gtag=gtag;gtag('js',new Date());` +
             `gtag('config','${GA4_MEASUREMENT_ID}',{send_page_view:false});`
         );
-      } else if (installed.current) {
+      } else {
+        // Removing a script cannot unload an SDK that already executed. Tell
+        // Meta to stop processing too, including an in-flight library load.
+        window.fbq?.('consent', 'revoke');
         // Consent withdrawn: stop and remove the injected loaders. The fbq queue
         // and window.gtag are left in place (matching Zappush), but every
         // emitter re-checks consent before sending, so nothing leaves.
@@ -96,6 +101,7 @@ export default function ConsentGatedTags() {
 
     apply(readConsent());
 
+    const stopLocalWatch = onConsentChange(apply);
     const stopWatch = watchConsentOutsideChanges(apply);
     const onChanged = (event: Event) => {
       apply((event as CustomEvent<ConsentState>).detail ?? readConsent());
@@ -103,6 +109,7 @@ export default function ConsentGatedTags() {
     window.addEventListener(CONSENT_CHANGED_EVENT, onChanged);
 
     return () => {
+      stopLocalWatch();
       stopWatch();
       window.removeEventListener(CONSENT_CHANGED_EVENT, onChanged);
     };

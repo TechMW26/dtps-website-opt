@@ -102,11 +102,15 @@ test('Purchase is triggered on the success route, never before the checkout redi
   assert(checkout.includes('verifyResponse.ok && verifyData.success'));
   const runRoute = async (pathname, orderId) => {
     const effects = []; const calls = [];
-    const component = load('components/PixelTracker.tsx', { setTimeout, clearTimeout }, {
-      react: { useEffect: fn => effects.push(fn), useRef: () => ({ current: null }) },
+    const component = load('components/PixelTracker.tsx', {
+      setTimeout, clearTimeout, window: { addEventListener() {}, removeEventListener() {} },
+    }, {
+      react: { useEffect: fn => effects.push(fn), useRef: () => ({ current: null }), useState: initial => [initial, () => {}] },
       'next/navigation': { usePathname: () => pathname, useSearchParams: () => new URLSearchParams(orderId ? { orderId } : {}) },
       '@/lib/pixel': { trackEvent() {}, gaPageView() {}, readCheckoutCartParams: () => ({}), fireOncePerSession: () => false },
       '@/lib/meta-funnel': { trackCheckoutArrival() {}, trackPurchaseForOrder: async id => { calls.push(id); return true; } },
+      '@/lib/tracking-consent': { isTrackingAllowed: () => true, readConsent: () => ({}), onConsentChange: () => () => {}, watchConsentOutsideChanges: () => () => {} },
+      '@/lib/consent-events': { CONSENT_CHANGED_EVENT: 'dtps:consent-changed' },
     });
     component.default();
     const cleanups = effects.map(fn => fn());

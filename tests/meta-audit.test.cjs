@@ -171,7 +171,7 @@ test('only the replacement pixel is bootstrapped, automatic events are off, and 
   // The bootstrap installs the pixel and turns off auto-config, but no longer
   // fires the initial PageView (PixelTracker owns it, gated by consent).
   assert.equal(JSON.stringify(queue), JSON.stringify([
-    ['set', 'autoConfig', false, META_PIXEL_ID], ['init', META_PIXEL_ID],
+    ['set', 'autoConfig', false, META_PIXEL_ID], ['init', META_PIXEL_ID], ['consent', 'grant'],
   ]));
   const layout = fs.readFileSync('app/layout.tsx', 'utf8');
   // Meta/GA4 loaders moved to components/ConsentGatedTags.tsx (consent-gated);

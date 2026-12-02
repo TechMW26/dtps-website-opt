@@ -1,10 +1,12 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { trackEvent, readCheckoutCartParams, gaPageView, gaEvent, toGaEcomParams, fireOncePerSession } from '@/lib/pixel';
 import { trackCheckoutArrival, trackPurchaseForOrder } from '@/lib/meta-funnel';
 import { trackBeginCheckout, trackPlanViewFromLines, trackVerifiedPurchase, type CartLine } from '@/lib/tracking';
+import { isTrackingAllowed, onConsentChange, readConsent, watchConsentOutsideChanges } from '@/lib/tracking-consent';
+import { CONSENT_CHANGED_EVENT } from '@/lib/consent-events';
 
 const planPaths = new Set(['/wldtps', '/pcdtps', '/tpdtps', '/thydtps', '/wddtps', '/wldtps-2499', '/299plan',
   '/weight-loss-plan', '/pcod', '/plans/therapeutic', '/plans/wedding', '/weight-loss-plan-2499']);
@@ -39,33 +41,48 @@ export default function PixelTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const lastPage = useRef<string | null>(null);
+  const lastGaPage = useRef<string | null>(null);
   const lastPlan = useRef<string | null>(null);
+  const [consentRevision, setConsentRevision] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => setConsentRevision(value => value + 1);
+    const stopLocalWatch = onConsentChange(refresh);
+    const stopCookieWatch = watchConsentOutsideChanges(refresh);
+    window.addEventListener(CONSENT_CHANGED_EVENT, refresh);
+    return () => {
+      stopLocalWatch(); stopCookieWatch();
+      window.removeEventListener(CONSENT_CHANGED_EVENT, refresh);
+    };
+  }, []);
 
   useEffect(() => {
     if (!pathname) return;
+    if (!isTrackingAllowed(readConsent())) return;
     const key = pathname + '?' + (searchParams?.toString() ?? '');
-    if (lastPage.current === key) return;
     // Fire the Meta PageView for BOTH the initial load and SPA navigations;
     // `trackEvent` itself returns early until consent is granted, and the
     // bootstrap no longer fires the initial PageView (see lib/meta-config.ts).
-    trackEvent('PageView');
-    lastPage.current = key;
-    gaPageView(pathname);
-  }, [pathname, searchParams]);
+    if (lastPage.current !== key && trackEvent('PageView')) lastPage.current = key;
+    if (lastGaPage.current !== key) {
+      gaPageView(pathname);
+      lastGaPage.current = key;
+    }
+  }, [pathname, searchParams, consentRevision]);
 
   useEffect(() => {
-    if (lastPlan.current === pathname) return;
-    lastPlan.current = pathname;
+    if (!isTrackingAllowed(readConsent()) || lastPlan.current === pathname) return;
     if (!planPaths.has(pathname)) return;
-    trackEvent('ViewContent');
+    if (trackEvent('ViewContent')) lastPlan.current = pathname;
     // Zappush/GA4 plan view. Silently does nothing without a stored cart or
     // without consent, and dedupes per plan.
     const lines = readStoredCart();
     if (lines.length > 0) trackPlanViewFromLines({ lines, page: pathname });
-  }, [pathname]);
+  }, [pathname, consentRevision]);
 
   useEffect(() => {
     if (pathname !== '/checkout/success') return;
+    if (!isTrackingAllowed(readConsent())) return;
     const orderId = searchParams?.get('orderId');
     if (!orderId) return;
     let cancelled = false;
@@ -79,10 +96,11 @@ export default function PixelTracker() {
     };
     void attempt(2);
     return () => { cancelled = true; if (timer) clearTimeout(timer); };
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, consentRevision]);
 
   useEffect(() => {
     if (pathname !== '/checkout') return;
+    if (!isTrackingAllowed(readConsent())) return;
     const params = readCheckoutCartParams();
     trackCheckoutArrival(params);
     if (Object.keys(params).length && fireOncePerSession('ga-checkout:' + JSON.stringify(params))) {
@@ -94,7 +112,7 @@ export default function PixelTracker() {
       const sessionId = readCheckoutSessionId();
       trackBeginCheckout({ lines, sessionId });
     }
-  }, [pathname]);
+  }, [pathname, consentRevision]);
 
   return null;
 }
