@@ -15,6 +15,11 @@ const VisitorTracker = dynamic(() => import('./VisitorTracker'), {
   ssr: false,
 });
 
+// Christmas theme (auto on/off by date, see lib/christmas.ts).
+const ChristmasFestive = dynamic(() => import('./christmas/ChristmasDecor'), { ssr: false });
+const ChristmasTop = dynamic(() => import('./christmas/ChristmasDecor').then((m) => m.ChristmasTop), { ssr: false });
+const ChristmasFooterDecor = dynamic(() => import('./christmas/ChristmasDecor').then((m) => m.ChristmasFooterDecor), { ssr: false });
+
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const isAdminRoute = pathname?.startsWith('/admin');
@@ -23,10 +28,15 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
   return (
     <div className="min-h-screen flex flex-col">
       {!isAdminRoute && !isLeadFormRoute && <DynamicMarquee />}
-      <main className="flex-1">{children}</main>
+      <main className="relative flex-1">
+        {!isAdminRoute && !isLeadFormRoute && <ChristmasTop />}
+        {children}
+      </main>
+      {!isAdminRoute && !isLeadFormRoute && <ChristmasFooterDecor />}
       {!isAdminRoute && !isLeadFormRoute && <Footer />}
       {!isAdminRoute && <PageTransition />}
       {!isAdminRoute && <VisitorTracker />}
+      {!isAdminRoute && !isLeadFormRoute && <ChristmasFestive />}
     </div>
   );
 }
