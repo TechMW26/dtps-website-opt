@@ -1,0 +1,754 @@
+/* ===== Christmas festive theme (DTPS) ===== */
+
+/* ---------- Shining bauble (multicolour ball) ---------- */
+.bauble {
+  position: relative;
+  display: inline-block;
+  width: var(--ball, 22px);
+  height: calc(var(--ball, 22px) + 5px);
+  flex-shrink: 0;
+}
+.baubleCap {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 34%;
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 2px 2px 1px 1px;
+  background: linear-gradient(90deg, #a8770f, #f5d27a 45%, #a8770f);
+}
+.baubleBall {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--ball, 22px);
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, var(--ball-light) 18%, var(--ball-color) 52%, var(--ball-dark) 100%);
+  box-shadow: 0 0 10px 1px var(--ball-glow), inset 0 -3px 6px rgba(0, 0, 0, 0.25);
+  animation: xmasBallGlow 2.6s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+.baubleBall::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  height: 12%;
+  background: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 215, 120, 0.5);
+}
+.baubleBall::after {
+  content: '';
+  position: absolute;
+  top: -20%;
+  left: -60%;
+  width: 40%;
+  height: 140%;
+  transform: rotate(25deg);
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0));
+  animation: xmasShine 3.2s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes xmasBallGlow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18); }
+}
+@keyframes xmasShine {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+
+/* ---------- Bells ---------- */
+.bell {
+  display: block;
+  width: var(--bell, 18px);
+  transform-origin: 50% 0;
+  animation: xmasBellRing 2.4s ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+  filter: drop-shadow(0 0 4px rgba(245, 196, 81, 0.7));
+}
+.bell svg { display: block; width: 100%; height: auto; }
+@keyframes xmasBellRing {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  66% { transform: rotate(14deg); }
+  74% { transform: rotate(-12deg); }
+  82% { transform: rotate(8deg); }
+  90% { transform: rotate(-5deg); }
+}
+
+/* ---------- Tree / gift / star / candy / holly ---------- */
+.svgBlock { display: block; height: auto; overflow: visible; }
+.treeLight { animation: xmasTwinkle 1.6s ease-in-out infinite; }
+@keyframes xmasTwinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+.treeStar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmasStarPulse 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(255, 215, 80, 0.95));
+}
+@keyframes xmasStarPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+.starSpin {
+  display: block;
+  width: var(--star, 18px);
+  animation: xmasStarSpin 6s linear infinite;
+  filter: drop-shadow(0 0 5px rgba(255, 215, 80, 0.9));
+}
+@keyframes xmasStarSpin { to { transform: rotate(360deg); } }
+
+/* ---------- Snowfall (whole site) ---------- */
+.snowLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  pointer-events: none;
+  overflow: hidden;
+}
+.flake {
+  position: absolute;
+  top: -6vh;
+  left: var(--x);
+  color: #ffffff;
+  font-size: var(--size);
+  line-height: 1;
+  opacity: var(--op, 0.9);
+  text-shadow: 0 0 2px rgba(40, 90, 150, 0.55), 0 0 6px rgba(120, 170, 230, 0.6);
+  animation: xmasFall var(--dur) linear infinite;
+  animation-delay: var(--delay);
+  will-change: transform;
+}
+.flakeDot {
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 30%, rgba(210, 230, 255, 0.9) 70%);
+  box-shadow: 0 0 3px rgba(60, 110, 170, 0.5);
+}
+@keyframes xmasFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(var(--sway), 28vh, 0) rotate(90deg); }
+  50% { transform: translate3d(0, 56vh, 0) rotate(180deg); }
+  75% { transform: translate3d(calc(var(--sway) * -1), 84vh, 0) rotate(270deg); }
+  100% { transform: translate3d(0, 112vh, 0) rotate(360deg); }
+}
+.flakeExtra { display: none; }
+@media (min-width: 768px) {
+  .flakeExtra { display: block; }
+}
+
+/* ---------- Top: pine garland + lights + hanging bells ---------- */
+.garland {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 30px;
+  z-index: 40;
+  pointer-events: none;
+}
+@media (min-width: 768px) {
+  .garland { height: 46px; }
+}
+.garlandSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.bulb {
+  position: absolute;
+  width: 8px;
+  height: 11px;
+  margin-left: -4px;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+  background: var(--bulb-color);
+  box-shadow: 0 0 6px 2px var(--bulb-color), 0 0 14px 3px var(--bulb-glow);
+  animation: xmasTwinkle 1.4s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+.bulb::before {
+  content: '';
+  position: absolute;
+  top: -3px;
+  left: 2px;
+  width: 4px;
+  height: 3px;
+  border-radius: 1px;
+  background: #2f4f2f;
+}
+@media (min-width: 768px) {
+  .bulb { width: 10px; height: 14px; margin-left: -5px; }
+  .bulb::before { left: 2.5px; width: 5px; }
+}
+.bow {
+  position: absolute;
+  top: -2px;
+  width: 26px;
+  margin-left: -13px;
+}
+.bow svg { display: block; width: 100%; height: auto; }
+.hangBell {
+  position: absolute;
+  top: 70%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+}
+.hangBell::before {
+  content: '';
+  width: 1px;
+  height: 12px;
+  background: #b8860b;
+}
+@media (min-width: 768px) {
+  .hangBell { display: flex; }
+}
+
+/* ---------- Corner swags (top-left / top-right of every page) ---------- */
+.corner {
+  position: absolute;
+  top: -2px;
+  z-index: 41;
+  width: var(--cw);
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgba(0, 40, 10, 0.25));
+  --cw: 96px;
+}
+.corner svg { display: block; width: 100%; height: auto; overflow: visible; }
+.cornerLeft { left: -2px; }
+.cornerRight { right: -2px; transform: scaleX(-1); }
+@media (min-width: 768px) { .corner { --cw: 170px; } }
+@media (min-width: 1024px) { .corner { --cw: 300px; } }
+@media (min-width: 1280px) { .corner { --cw: 310px; } }
+.swagSway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: xmasSwagSway 3.2s ease-in-out infinite;
+}
+@keyframes xmasSwagSway {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(4deg); }
+}
+.swagGlint { animation: xmasTwinkle 2.4s ease-in-out infinite; }
+.swagStar {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: xmasStarPulse 2.2s ease-in-out infinite;
+}
+
+/* ---------- Footer strip: trees + gifts ---------- */
+.footerDecor {
+  position: relative;
+  z-index: 2;
+  margin-bottom: -40px;
+  pointer-events: none;
+}
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 14px;
+}
+.footerGroup {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+.footerGreeting {
+  order: -1;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding-bottom: 6px;
+  text-align: center;
+}
+.greetRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.greetTitle {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  background: linear-gradient(90deg, #c8102e, #e0a92e 50%, #1f7a3a);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.greetLine {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #4b5563;
+}
+.hideMobile { display: none; }
+@media (min-width: 768px) {
+  .footerRow { flex-wrap: nowrap; padding: 0 40px; }
+  .footerGreeting { order: 0; flex: 1 1 auto; }
+  .footerGroup { gap: 6px; }
+  .greetTitle { font-size: 32px; }
+  .greetLine { font-size: 14px; }
+  .hideMobile { display: block; }
+}
+
+/* ---------- Home divider ---------- */
+.divider {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 10px;
+  padding: 10px 0 8px;
+  pointer-events: none;
+}
+.dividerHang {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: xmasSway 3.4s ease-in-out infinite;
+}
+.dividerHang::before {
+  content: '';
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(160deg, #c8102e 0 5px, #ffffff 5px 8px);
+}
+.dividerMid {
+  display: flex;
+  flex: 1;
+  max-width: 560px;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+}
+.dividerLine {
+  height: 3px;
+  flex: 1;
+  min-width: 10px;
+  margin-bottom: 14px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, #c8102e 0 8px, #ffffff 8px 12px, #1f7a3a 12px 20px, #ffffff 20px 24px);
+  opacity: 0.8;
+}
+.dividerItems {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+.dividerOuter { display: none; }
+@media (min-width: 768px) {
+  .dividerOuter { display: block; }
+  .dividerItems { gap: 12px; }
+}
+
+/* ---------- Floating tree button ---------- */
+.floatBtn {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px 5px 8px;
+  border: 1px solid rgba(245, 196, 81, 0.7);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0f5132, #14532d);
+  color: #fff4d6;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(20, 83, 45, 0.35), 0 0 18px rgba(255, 215, 80, 0.35);
+  transition: transform 0.2s ease;
+}
+.floatBtn:hover { transform: translateY(-2px); }
+.floatBtn:focus-visible { outline: 2px solid #c8102e; outline-offset: 3px; }
+.floatLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 0;
+  transition: max-width 0.4s ease;
+}
+.floatBtn:hover .floatLabel,
+.floatBtn:focus-visible .floatLabel,
+.floatLabelOpen { max-width: 170px; }
+
+/* ---------- Magic burst (tap the tree) ---------- */
+.magicLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  overflow: hidden;
+}
+.magic {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.magicStar {
+  position: absolute;
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  background: var(--c);
+  opacity: 0;
+  animation: xmasBurst 1.4s cubic-bezier(0.1, 0.7, 0.3, 1) forwards;
+  animation-delay: var(--delay, 0s);
+}
+.magicGift {
+  position: absolute;
+  left: -12px;
+  top: -12px;
+  width: 24px;
+  opacity: 0;
+  animation: xmasGiftFly 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes xmasBurst {
+  0% { opacity: 1; transform: rotate(var(--a)) translateX(0) scale(1.4); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(0.3); }
+}
+@keyframes xmasGiftFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.4) rotate(0deg); }
+  60% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1.1) rotate(var(--r)); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 60px)) scale(0.9) rotate(var(--r)); }
+}
+
+/* ================= Intro: Santa walks in, gift opens by magic ================= */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  animation: xmasIntroFade 7.8s ease forwards;
+}
+@keyframes xmasIntroFade {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 82% 16%, rgba(255, 250, 220, 0.95) 0, rgba(255, 250, 220, 0.9) 3.2vmin, rgba(255, 240, 190, 0.25) 6vmin, rgba(255, 240, 190, 0) 14vmin),
+    linear-gradient(180deg, #071330 0%, #0d2552 55%, #1a3d73 100%);
+}
+.skyStar {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px #fff;
+  animation: xmasTwinkle 1.8s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+.ground {
+  position: absolute;
+  left: -5%;
+  right: -5%;
+  bottom: -2px;
+  height: 22vh;
+}
+.ground svg { display: block; width: 100%; height: 100%; }
+.groundTrees {
+  position: absolute;
+  bottom: 13vh;
+  display: flex;
+  align-items: flex-end;
+  gap: 1vmin;
+}
+.introSnow .flake { text-shadow: 0 0 6px rgba(255, 255, 255, 0.8); }
+
+.santa {
+  position: absolute;
+  left: 50%;
+  bottom: 12vh;
+  width: clamp(120px, 22vmin, 210px);
+  margin-left: calc(clamp(120px, 22vmin, 210px) * -1.25);
+  animation: xmasSantaWalk 2.2s cubic-bezier(0.25, 0.6, 0.35, 1) 0.2s both;
+}
+@keyframes xmasSantaWalk {
+  0% { transform: translateX(-70vw); }
+  100% { transform: translateX(0); }
+}
+.santaBody {
+  display: block;
+  animation: xmasBob 0.36s ease-in-out 6 0.2s;
+}
+.santaBody svg { display: block; width: 100%; height: auto; overflow: visible; }
+@keyframes xmasBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4%); }
+}
+.legL, .legR {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.legL { animation: xmasLegL 0.36s ease-in-out 6 0.2s; }
+.legR { animation: xmasLegR 0.36s ease-in-out 6 0.2s; }
+@keyframes xmasLegL {
+  0%, 100% { transform: rotate(18deg); }
+  50% { transform: rotate(-18deg); }
+}
+@keyframes xmasLegR {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+}
+.santaArm {
+  transform-box: fill-box;
+  transform-origin: 15% 15%;
+  animation: xmasArmGive 0.7s ease-out 2.35s both;
+}
+@keyframes xmasArmGive {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-55deg); }
+}
+.santaWave {
+  transform-box: fill-box;
+  transform-origin: 15% 15%;
+  animation: xmasWave 0.5s ease-in-out 3.6s 4 alternate;
+}
+@keyframes xmasWave {
+  0% { transform: rotate(-55deg); }
+  100% { transform: rotate(-80deg); }
+}
+
+.giftStage {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 0;
+}
+.introGift {
+  position: absolute;
+  left: 0;
+  bottom: 30vh;
+  width: clamp(90px, 16vmin, 150px);
+  margin-left: calc(clamp(90px, 16vmin, 150px) / -2);
+  opacity: 0;
+  animation:
+    xmasGiftAppear 0.8s cubic-bezier(0.2, 1.3, 0.4, 1) 2.45s both,
+    xmasGiftShake 0.45s ease-in-out 3.25s 1;
+}
+@keyframes xmasGiftAppear {
+  0% { opacity: 0; transform: translate(-14vmin, 14vh) scale(0.1) rotate(-20deg); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+@keyframes xmasGiftShake {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-7deg); }
+  40% { transform: rotate(7deg); }
+  60% { transform: rotate(-5deg); }
+  80% { transform: rotate(5deg); }
+}
+.introGift svg { display: block; width: 100%; height: auto; overflow: visible; }
+.giftLid {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: xmasLidOff 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) 3.7s forwards;
+}
+@keyframes xmasLidOff {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(60%, -170%) rotate(38deg); opacity: 0; }
+}
+.giftGlow {
+  position: absolute;
+  left: 50%;
+  bottom: 62%;
+  width: 260%;
+  height: 340%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(255, 236, 160, 0.95) 0%, rgba(255, 210, 90, 0.45) 30%, rgba(255, 200, 60, 0) 65%);
+  clip-path: polygon(38% 100%, 62% 100%, 100% 0, 0 0);
+  opacity: 0;
+  animation: xmasBeam 1.8s ease-out 3.75s forwards;
+}
+@keyframes xmasBeam {
+  0% { opacity: 0; transform: translateX(-50%) scaleY(0.2); transform-origin: 50% 100%; }
+  25% { opacity: 1; transform: translateX(-50%) scaleY(1); }
+  100% { opacity: 0.55; transform: translateX(-50%) scaleY(1); }
+}
+.giftSparks {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  width: 0;
+  height: 0;
+}
+.giftSparks .magicStar { animation-delay: calc(3.75s + var(--delay, 0s)); }
+
+.introText {
+  position: absolute;
+  left: 50%;
+  top: 14vh;
+  width: 96vw;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.merry {
+  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(42px, 9vw, 112px);
+  line-height: 1.05;
+  white-space: nowrap;
+  filter: drop-shadow(0 0 14px rgba(255, 215, 120, 0.6)) drop-shadow(0 3px 0 rgba(120, 10, 20, 0.85));
+}
+.merryLetter {
+  display: inline-block;
+  background: linear-gradient(100deg, #b8860b 0%, #f5c451 22%, #fff6d5 38%, #f5c451 52%, #b8860b 72%, #f5c451 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 0;
+  animation:
+    xmasLetterOut 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) calc(3.95s + var(--i) * 0.055s) forwards,
+    xmasGoldShine 2.4s linear 4s infinite;
+}
+.merrySpace { display: inline-block; width: 0.26em; }
+@keyframes xmasLetterOut {
+  0% { opacity: 0; transform: translateY(1.6em) scale(0.2); }
+  100% { opacity: 1; transform: none; }
+}
+@keyframes xmasGoldShine {
+  0% { background-position: 100% 0; }
+  100% { background-position: -150% 0; }
+}
+.introSub {
+  margin-top: 10px;
+  font-size: clamp(14px, 2.6vw, 24px);
+  font-weight: 600;
+  color: #fff4d6;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 10px rgba(255, 215, 120, 0.7);
+  opacity: 0;
+  animation: xmasFadeUp 0.6s ease-out 4.7s forwards;
+}
+.introSmall {
+  margin-top: 8px;
+  font-size: clamp(10px, 1.6vw, 13px);
+  font-weight: 600;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(255, 240, 215, 0.85);
+  opacity: 0;
+  animation: xmasFadeUp 0.6s ease-out 4.9s forwards;
+}
+@keyframes xmasFadeUp {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: none; }
+}
+.introBells {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  display: flex;
+  gap: clamp(140px, 40vw, 560px);
+  transform: translateX(-50%);
+}
+.introBellHang {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.introBellHang::before {
+  content: '';
+  width: 2px;
+  height: 7vh;
+  background: linear-gradient(#c8102e, #e0a92e);
+}
+.introBellHang .bell {
+  --bell: clamp(34px, 6vmin, 58px);
+  animation: xmasBellBig 0.5s ease-in-out 3.7s 6 alternate;
+}
+@keyframes xmasBellBig {
+  0% { transform: rotate(-16deg); }
+  100% { transform: rotate(16deg); }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .intro, .snowLayer { display: none; }
+  .bell, .dividerHang, .bulb, .treeLight, .baubleBall, .baubleBall::after, .starSpin, .treeStar { animation: none; }
+}
+
+/* ---------- Icicles under the top garland ---------- */
+.icicle {
+  position: absolute;
+  width: 6px;
+  height: var(--h);
+  margin-left: -3px;
+  clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 40%, rgba(125, 211, 252, 0.85) 80%, rgba(125, 211, 252, 0) 100%);
+  filter: drop-shadow(0 0 2px rgba(14, 116, 144, 0.55));
+  transform-origin: 50% 0;
+  animation: xmasIcicle 3s ease-in-out infinite;
+  animation-delay: var(--delay);
+}
+@keyframes xmasIcicle {
+  0%, 100% { opacity: 0.85; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.08); }
+}
+.icicleExtra { display: none; }
+@media (min-width: 768px) {
+  .icicleExtra { display: block; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .icicle, .swagSway, .swagGlint, .swagStar { animation: none; }
+}
+
+/* ---------- Gift boxes tumbling down the side margins ---------- */
+.tumbleLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+.tumbleGift {
+  position: absolute;
+  top: -60px;
+  display: block;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.2));
+  animation: xmasTumble var(--dur) linear infinite;
+  animation-delay: var(--delay);
+  will-change: transform;
+}
+@keyframes xmasTumble {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  25% { transform: translate3d(-8px, 30vh, 0) rotate(calc(var(--spin) * 0.25)); }
+  50% { transform: translate3d(6px, 58vh, 0) rotate(calc(var(--spin) * 0.5)); }
+  75% { transform: translate3d(-6px, 86vh, 0) rotate(calc(var(--spin) * 0.75)); }
+  100% { transform: translate3d(0, 115vh, 0) rotate(var(--spin)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tumbleGift { animation: none; }
+}
