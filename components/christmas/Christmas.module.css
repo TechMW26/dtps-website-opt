@@ -779,62 +779,90 @@
   .santaIdleArm { animation: none; }
 }
 
-/* ---------- Small Santa in the home hero, waving hi ---------- */
-.heroSanta {
+/* ---------- Hero: Santa walks along the bottom line, gifts drop from his sack ---------- */
+.heroWalkLayer {
   position: absolute;
+  left: 0;
+  right: 0;
   bottom: 0;
+  height: 150px;
   z-index: 5;
-  display: block;
-  width: 52px;
-  cursor: pointer;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
-  animation: xmasSantaHop 3.2s ease-in-out infinite;
+  pointer-events: none;
+  overflow: hidden;
+  --drop: 34px;   /* sack mouth height above the ground */
 }
-.heroSanta svg { display: block; width: 100%; height: auto; overflow: visible; }
 @media (min-width: 768px) {
-  .heroSanta { width: 74px; }
+  .heroWalkLayer { --drop: 54px; }
 }
 @media (min-width: 1280px) {
-  .heroSanta { width: 84px; }
+  .heroWalkLayer { --drop: 60px; }
 }
-.heroSantaBubble {
+.heroWalkSanta {
   position: absolute;
-  bottom: 100%;
-  left: 50%;
-  margin-bottom: 4px;
-  white-space: nowrap;
-  background: #fff;
-  color: #c0262d;
-  font-weight: 700;
-  font-size: 10px;
-  line-height: 1;
-  padding: 5px 8px;
-  border-radius: 999px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  transform-origin: bottom left;
-  animation: xmasBubble 5s ease-in-out infinite;
-}
-.heroSantaBubble::after {
-  content: '';
-  position: absolute;
-  top: 100%;
-  left: 10px;
-  border: 5px solid transparent;
-  border-top-color: #fff;
+  bottom: 0;
+  left: -90px;
+  display: block;
+  width: 44px;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: xmasWalkAcross 24s linear infinite;
 }
 @media (min-width: 768px) {
-  .heroSantaBubble { font-size: 12px; padding: 6px 10px; }
+  .heroWalkSanta { width: 70px; animation-duration: 32s; }
 }
-@keyframes xmasSantaHop {
-  0%, 70%, 100% { transform: translateY(0); }
-  78% { transform: translateY(-5px); }
-  86% { transform: translateY(0); }
+@media (min-width: 1280px) {
+  .heroWalkSanta { width: 78px; }
 }
-@keyframes xmasBubble {
-  0%, 8% { opacity: 0; transform: scale(0.4); }
-  14%, 70% { opacity: 1; transform: scale(1); }
-  78%, 100% { opacity: 0; transform: scale(0.4); }
+/* soft shadow on the ground so he stands on the line */
+.heroWalkSanta::after {
+  content: '';
+  position: absolute;
+  left: 22%;
+  right: 12%;
+  bottom: -3px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0) 70%);
+  z-index: -1;
+}
+.heroWalkSanta svg { display: block; width: 100%; height: auto; overflow: visible; }
+/* the SVG has a little empty space under the boots: pull it down so feet touch the line */
+.heroWalkBob {
+  display: block;
+  margin-bottom: -9%;
+  animation: xmasWalkStep 0.3s ease-in-out infinite alternate;
+}
+/* legs keep stepping while he walks */
+.heroWalkSanta .legL { animation: xmasLegL 0.6s ease-in-out infinite; }
+.heroWalkSanta .legR { animation: xmasLegR 0.6s ease-in-out infinite; }
+.heroDropGift {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  width: 16px;
+  margin-left: -8px;
+  animation: xmasGiftDrop 3.6s linear forwards;
+}
+.heroDropGift svg { display: block; width: 100%; height: auto; }
+@keyframes xmasWalkAcross {
+  from { left: -90px; }
+  to { left: calc(100% + 20px); }
+}
+@keyframes xmasWalkStep {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.5px); }
+}
+/* pops out of the sack mouth, falls all the way to the ground, bounces, rests, fades */
+@keyframes xmasGiftDrop {
+  0% { opacity: 0; transform: translate(0, calc(var(--drop) * -1)) rotate(0deg) scale(0.5); animation-timing-function: ease-out; }
+  5% { opacity: 1; transform: translate(-4px, calc(var(--drop) * -1 - 8px)) rotate(calc(var(--rot) / 2)) scale(0.9); animation-timing-function: ease-in; }
+  20% { transform: translate(-10px, 0) rotate(var(--rot)) scale(1); animation-timing-function: ease-out; }
+  25% { transform: translate(-12px, -8px) rotate(var(--rot)) scale(1); animation-timing-function: ease-in; }
+  30% { transform: translate(-13px, 0) rotate(var(--rot)) scale(1); }
+  82% { opacity: 1; transform: translate(-13px, 0) rotate(var(--rot)) scale(1); }
+  100% { opacity: 0; transform: translate(-13px, 0) rotate(var(--rot)) scale(0.85); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .heroSanta, .heroSantaBubble { animation: none; }
+  .heroWalkSanta { animation: none; left: 24px; }
+  .heroWalkBob, .heroDropGift, .heroWalkSanta .legL, .heroWalkSanta .legR { animation: none; }
 }
