@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { XMAS_MAGIC_EVENT, fireChristmasMagic, isChristmasSeason } from '@/lib/christmas';
 import styles from './Christmas.module.css';
 
@@ -455,21 +455,59 @@ export function ChristmasDivider() {
   );
 }
 
-/* ================= Hero: small Santa (with sack) saying hi ================= */
+/* ================= Hero: Santa walks along the bottom, gifts drop from his sack ================= */
 
-export function HeroSanta({ className = '' }: { className?: string }) {
+const DROP_COLORS: GiftColor[] = ['red', 'gold', 'green', 'blue'];
+type DropGift = { id: number; x: number; color: GiftColor; rot: number };
+
+export function HeroSanta() {
   const active = useChristmasSeason();
+  const layerRef = useRef<HTMLDivElement>(null);
+  const santaRef = useRef<HTMLSpanElement>(null);
+  const [gifts, setGifts] = useState<DropGift[]>([]);
+
+  useEffect(() => {
+    if (!active || prefersReducedMotion()) return;
+    let n = 0;
+    const timers: number[] = [];
+    const tick = window.setInterval(() => {
+      const layer = layerRef.current;
+      const santa = santaRef.current;
+      if (!layer || !santa || document.hidden) return;
+      const lr = layer.getBoundingClientRect();
+      const sr = santa.getBoundingClientRect();
+      // only drop while Santa is inside the banner
+      if (sr.left < lr.left + 4 || sr.left > lr.right - 30) return;
+      const id = ++n;
+      const gift: DropGift = {
+        id,
+        x: sr.left - lr.left + sr.width * 0.2,
+        color: DROP_COLORS[id % DROP_COLORS.length],
+        rot: (id % 2 ? 1 : -1) * (8 + (id % 3) * 7),
+      };
+      setGifts((g) => [...g.slice(-7), gift]);
+      timers.push(window.setTimeout(() => setGifts((g) => g.filter((v) => v.id !== id)), 3800));
+    }, 950);
+    return () => {
+      window.clearInterval(tick);
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+  }, [active]);
+
   if (!active) return null;
   return (
-    <span
-      className={`${styles.heroSanta} ${className}`}
-      onClick={() => fireChristmasMagic()}
-      title="Merry Christmas!"
-      aria-hidden="true"
-    >
-      <span className={styles.heroSantaBubble}>Hi! Merry Christmas</span>
-      <Santa waving />
-    </span>
+    <div ref={layerRef} className={styles.heroWalkLayer} aria-hidden="true">
+      {gifts.map((g) => (
+        <span key={g.id} className={styles.heroDropGift} style={{ left: g.x, '--rot': `${g.rot}deg` } as CSSProperties}>
+          <Gift width={16} color={g.color} />
+        </span>
+      ))}
+      <span ref={santaRef} className={styles.heroWalkSanta} onClick={() => fireChristmasMagic()} title="Merry Christmas!">
+        <span className={styles.heroWalkBob}>
+          <Santa waving />
+        </span>
+      </span>
+    </div>
   );
 }
 
