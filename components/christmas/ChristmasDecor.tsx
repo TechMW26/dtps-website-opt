@@ -1,7 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
-import { usePathname } from 'next/navigation';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { XMAS_MAGIC_EVENT, fireChristmasMagic, isChristmasSeason } from '@/lib/christmas';
 import styles from './Christmas.module.css';
 
@@ -161,7 +160,7 @@ export function Gift({ width = 40, color = 'red', lidClass }: { width?: number; 
   );
 }
 
-function Santa() {
+function Santa({ waving = false }: { waving?: boolean }) {
   return (
     <svg viewBox="0 0 130 175" aria-hidden="true">
       {/* sack on the back */}
@@ -199,8 +198,8 @@ function Santa() {
       <rect x="49" y="37" width="35" height="9" rx="4.5" fill="#ffffff" />
       <circle cx="104" cy="51" r="6" fill="#ffffff" />
       {/* arm that gives the gift */}
-      <g className={styles.santaArm}>
-        <g className={styles.santaWave}>
+      <g className={waving ? styles.santaIdleArm : styles.santaArm}>
+        <g className={waving ? undefined : styles.santaWave}>
           <path d="M78 72 Q96 80 98 100 L89 104 Q86 88 74 82 Z" fill="#b30d27" />
           <rect x="86" y="98" width="14" height="6" rx="3" transform="rotate(-10 93 101)" fill="#ffffff" />
           <circle cx="94" cy="108" r="6" fill="#2b2b2b" />
@@ -456,6 +455,24 @@ export function ChristmasDivider() {
   );
 }
 
+/* ================= Hero: small Santa (with sack) saying hi ================= */
+
+export function HeroSanta({ className = '' }: { className?: string }) {
+  const active = useChristmasSeason();
+  if (!active) return null;
+  return (
+    <span
+      className={`${styles.heroSanta} ${className}`}
+      onClick={() => fireChristmasMagic()}
+      title="Merry Christmas!"
+      aria-hidden="true"
+    >
+      <span className={styles.heroSantaBubble}>Hi! Merry Christmas</span>
+      <Santa waving />
+    </span>
+  );
+}
+
 /* ================= Footer strip: trees + gifts ================= */
 
 export function ChristmasFooterDecor() {
@@ -651,123 +668,14 @@ function FloatingTree() {
   );
 }
 
-/* ================= Intro: Santa walks in, gift opens by magic ================= */
-
-const SKY_STARS = Array.from({ length: 34 }, (_, i) => ({
-  x: (i * 29 + 7) % 100,
-  y: (i * 17 + 3) % 55,
-  delay: ((i * 37) % 180) / 100,
-}));
-const GIFT_SPARKS = Array.from({ length: 28 }, (_, i) => ({
-  a: (360 / 28) * i,
-  d: 80 + ((i * 23) % 110),
-  c: MAGIC_COLORS[i % MAGIC_COLORS.length],
-  delay: (i % 4) * 0.04,
-}));
-
-function IntroLetters({ text }: { text: string }) {
-  return (
-    <>
-      {text.split('').map((ch, i) =>
-        ch === ' ' ? (
-          <span key={i} className={styles.merrySpace} />
-        ) : (
-          <span key={i} className={styles.merryLetter} style={{ '--i': i } as Vars}>
-            {ch}
-          </span>
-        )
-      )}
-    </>
-  );
-}
-
-function ChristmasIntro({ onDone }: { onDone: () => void }) {
-  useEffect(() => {
-    const t = window.setTimeout(onDone, 7900);
-    return () => window.clearTimeout(t);
-  }, [onDone]);
-
-  return (
-    <div className={styles.intro} aria-hidden="true">
-      <div className={styles.sky}>
-        {SKY_STARS.map((s, i) => (
-          <span key={i} className={styles.skyStar} style={{ left: `${s.x}%`, top: `${s.y}%`, '--delay': `${s.delay}s` } as Vars} />
-        ))}
-      </div>
-
-      <span className={styles.groundTrees} style={{ left: '4%' }}>
-        <Tree width={46} />
-        <Tree width={64} />
-      </span>
-      <span className={styles.groundTrees} style={{ right: '4%' }}>
-        <Tree width={56} />
-        <Tree width={40} />
-      </span>
-      <div className={styles.ground}>
-        <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
-          <path d="M0 70 Q160 20 330 60 T680 50 T1000 60 V200 H0 Z" fill="#e8f1ff" />
-          <path d="M0 110 Q220 70 480 100 T1000 95 V200 H0 Z" fill="#ffffff" />
-        </svg>
-      </div>
-
-      <Snow className={styles.introSnow} />
-
-      <div className={styles.introBells}>
-        <span className={styles.introBellHang}>
-          <JingleBell />
-        </span>
-        <span className={styles.introBellHang}>
-          <JingleBell />
-        </span>
-      </div>
-
-      <div className={styles.santa}>
-        <span className={styles.santaBody}>
-          <Santa />
-        </span>
-      </div>
-
-      <div className={styles.giftStage}>
-        <div className={styles.introGift}>
-          <span className={styles.giftGlow} />
-          <Gift width={200} color="red" lidClass={styles.giftLid} />
-          <span className={styles.giftSparks}>
-            {GIFT_SPARKS.map((s, i) => (
-              <span key={i} className={styles.magicStar} style={{ '--a': `${s.a}deg`, '--d': `${s.d}px`, '--c': s.c, '--delay': `${s.delay}s` } as Vars} />
-            ))}
-          </span>
-        </div>
-      </div>
-
-      <div className={styles.introText}>
-        <div className={styles.merry}>
-          <IntroLetters text="Merry Christmas" />
-        </div>
-        <div className={styles.introSmall}>With love from Team DTPS</div>
-      </div>
-    </div>
-  );
-}
-
-/** Mount once in the layout: snow, home-page intro, magic burst and the floating tree. */
+/** Mount once in the layout: snow, tumbling gifts, magic burst and the floating tree. */
 export default function ChristmasFestive() {
   const active = useChristmasSeason();
-  const pathname = usePathname();
-  // Intro only when the visitor lands on the home page.
-  const [isHome] = useState(pathname === '/');
-  const [showIntro, setShowIntro] = useState(isHome);
-  const hideIntro = useCallback(() => setShowIntro(false), []);
-
-  useEffect(() => {
-    if (prefersReducedMotion()) setShowIntro(false);
-  }, []);
-
   if (!active) return null;
   return (
     <>
       <Snow />
       <TumblingGifts />
-      {showIntro && <ChristmasIntro onDone={hideIntro} />}
       <MagicLayer />
       <FloatingTree />
     </>

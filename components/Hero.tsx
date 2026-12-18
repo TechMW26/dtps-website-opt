@@ -2,6 +2,10 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import Navbar from './Navbar';
+import dynamic from 'next/dynamic';
+
+// Christmas: small waving Santa in the hero (shows only in the Christmas window).
+const HeroSanta = dynamic(() => import('./christmas/ChristmasDecor').then((m) => m.HeroSanta), { ssr: false });
 
 import mobilePortrait from './hero-portrait-640.webp';
 import desktopPortrait from './hero-portrait-960.webp';
@@ -43,6 +47,8 @@ export default function Hero() {
             <div className="relative">
               {/* Main Hero Image with Text */}
               <HeroPortrait className="h-[320px] w-auto" />
+
+              <HeroSanta className="left-[-14px]" />
 
               {/* 25+ Years Badge */}
               <div className="absolute right-[5px] top-[50%] bg-[#ff9100] py-1.5 px-2.5 rounded-[8px] flex items-center gap-1 z-[4] shadow-[0_10px_30px_rgba(245,124,0,0.3)]">
@@ -198,6 +204,8 @@ export default function Hero() {
             <div className="relative">
               {/* Main Hero Image with Text */}
               <HeroPortrait className="h-[480px] w-auto max-h-full" />
+
+              <HeroSanta className="left-[-70px] lg:left-[-100px] xl:left-[-120px]" />
 
               {/* 25 Years Badge */}
               <div className="hero-badge-bottom absolute right-[10px] lg:right-[20px] xl:right-[30px] top-[50%]
