@@ -6,6 +6,10 @@ import Link from 'next/link';
 import Hero from '@/components/Hero';
 import Navbar from '@/components/Navbar';
 import { getOptimizedUrl } from '@/lib/image-url';
+import dynamic from 'next/dynamic';
+
+// New Year: 2026 -> 2027 number show on top of the admin hero banner too.
+const NewYearHero = dynamic(() => import('@/components/newyear/NewYearDecor').then((m) => m.NewYearHero), { ssr: false });
 
 interface HomeBanner {
   _id: string;
@@ -85,6 +89,7 @@ export default function HomeHeroSwitcher() {
     <section className="site-shell bg-white pt-4 md:pt-[60px]" aria-label={banner.title}>
       <div className="relative overflow-hidden rounded-3xl bg-[#014E4E]">
         <Navbar />
+        <NewYearHero />
         {banner.link ? (
           <Link href={toPublicUrl(banner.link)} className="block" aria-label={banner.title}>
             {image}
