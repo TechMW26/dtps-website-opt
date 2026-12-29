@@ -9,6 +9,7 @@ import { getOptimizedUrl } from '@/lib/image-url';
 import AboutUsSection from '@/components/AboutUsSection';
 import TestimonialsSection from '@/components/TestimonialsSection';
 import { ChristmasDivider } from '@/components/christmas/ChristmasDecor';
+import { NewYearDivider } from '@/components/newyear/NewYearDecor';
 
 // Dynamic imports for below-fold components with loading states
 const ServicesSection = dynamic(() => import('@/components/ServicesSection'), {
@@ -145,6 +146,7 @@ export default function HomePage() {
       </div>
       <div className="section-wrapper">
         <ChristmasDivider />
+        <NewYearDivider />
         <ServicesSection />
       </div>
       <div className="section-wrapper">
@@ -160,6 +162,7 @@ export default function HomePage() {
       {/* Our Team Section */}
       <div className="section-wrapper  ">
         <ChristmasDivider />
+        <NewYearDivider />
         <OurTeamSection />
       </div>
 
@@ -758,6 +761,7 @@ export default function HomePage() {
       {/* FAQ Section */}
       <div className="section-wrapper">
         <ChristmasDivider />
+        <NewYearDivider />
         <FAQSection />
       </div>
 

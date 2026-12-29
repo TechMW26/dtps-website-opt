@@ -19,6 +19,9 @@ const VisitorTracker = dynamic(() => import('./VisitorTracker'), {
 const ChristmasFestive = dynamic(() => import('./christmas/ChristmasDecor'), { ssr: false });
 const ChristmasTop = dynamic(() => import('./christmas/ChristmasDecor').then((m) => m.ChristmasTop), { ssr: false });
 const ChristmasFooterDecor = dynamic(() => import('./christmas/ChristmasDecor').then((m) => m.ChristmasFooterDecor), { ssr: false });
+// New Year theme (auto on/off by date, see lib/newyear.ts).
+const NewYearFestive = dynamic(() => import('./newyear/NewYearDecor'), { ssr: false });
+const NewYearFooterDecor = dynamic(() => import('./newyear/NewYearDecor').then((m) => m.NewYearFooterDecor), { ssr: false });
 
 export default function LayoutWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -33,10 +36,12 @@ export default function LayoutWrapper({ children }: { children: React.ReactNode 
         {children}
       </main>
       {!isAdminRoute && !isLeadFormRoute && <ChristmasFooterDecor />}
+      {!isAdminRoute && !isLeadFormRoute && <NewYearFooterDecor />}
       {!isAdminRoute && !isLeadFormRoute && <Footer />}
       {!isAdminRoute && <PageTransition />}
       {!isAdminRoute && <VisitorTracker />}
       {!isAdminRoute && !isLeadFormRoute && <ChristmasFestive />}
+      {!isAdminRoute && !isLeadFormRoute && <NewYearFestive />}
     </div>
   );
 }
