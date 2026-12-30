@@ -6,8 +6,6 @@ import dynamic from 'next/dynamic';
 
 // Christmas: small waving Santa in the hero (shows only in the Christmas window).
 const HeroSanta = dynamic(() => import('./christmas/ChristmasDecor').then((m) => m.HeroSanta), { ssr: false });
-// New Year: 2026 -> 2027 number show in the hero (shows only in the New Year window).
-const NewYearHero = dynamic(() => import('./newyear/NewYearDecor').then((m) => m.NewYearHero), { ssr: false });
 
 import mobilePortrait from './hero-portrait-640.webp';
 import desktopPortrait from './hero-portrait-960.webp';
@@ -36,9 +34,6 @@ export default function Hero() {
 
         {/* Christmas: Santa walks along the bottom of the banner */}
         <HeroSanta />
-
-        {/* New Year: 2026 -> 2027 show */}
-        <NewYearHero />
 
         <div className="hero-bg-shapes">
           <div className="shape shape-1"></div>
